@@ -32,14 +32,17 @@
   .sub { font-size: 1.1rem; color: var(--muted); margin: 8px 0 14px; }
 
   /* 3. ONE SECTION AT A TIME: JavaScript adds "hidden" to the sections you are not viewing */
-  .view[hidden] { display: none !important; }
+  [hidden] { display: none !important; }
+  .view:not([hidden]) { animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   section.view { padding: 48px 0 8px; }
 
   /* 4. NAVIGATION */
   header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
   nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; }
   .brand { font: 700 1rem "Bricolage Grotesque", sans-serif; color: var(--text); text-decoration: none; white-space: nowrap; }
-  .menu { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .menu { display: flex; gap: 4px; }
+  .menu-toggle { display: none; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 14px; font: 500 .92rem "IBM Plex Sans", sans-serif; cursor: pointer; }
   .menu a { color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 8px; font-size: .92rem; white-space: nowrap; }
   .menu a:hover { color: var(--text); background: var(--surface); }
   .menu a[aria-current="page"] { color: var(--text); background: var(--surface); box-shadow: inset 0 -2px var(--copper); }
@@ -52,6 +55,8 @@
   .card h3 { font-size: 1.15rem; margin-bottom: 8px; }
   .card p { color: var(--muted); overflow-wrap: anywhere; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .level { font-size: .8rem; color: var(--muted); margin-top: 14px; }
+  .level + .tags { margin-top: 6px; }
   .tags span { font-size: .82rem; color: var(--signal); border: 1px solid var(--line); border-radius: 6px; padding: 2px 9px; }
   .badge { display: inline-block; font-size: .78rem; font-weight: 500; color: var(--copper); border: 1px solid var(--copper); border-radius: 999px; padding: 1px 10px; margin-bottom: 10px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
@@ -83,9 +88,8 @@
   .path p { color: var(--muted); }
 
   /* 9. PROJECTS, INTERNSHIPS, CERTIFICATES */
-  .project dl { grid-template-columns: 1fr; gap: 0; margin-top: 12px; font-size: .95rem; }
-  .project dt { color: var(--text); font-weight: 500; }
-  .project dd { color: var(--muted); margin-bottom: 8px; }
+  .obj { margin-top: 10px; font-size: .95rem; }
+  .obj strong { color: var(--text); font-weight: 500; }
   .dates { font-size: .95rem; }
   .certs { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
   .certs li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -93,13 +97,17 @@
 
   footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 28px 0; text-align: center; color: var(--muted); font-size: .9rem; }
 
-  /* 10. RESPONSIVE: below 820px, two columns become one */
-  @media (max-width: 820px) {
+  /* 10. RESPONSIVE: below 900px the menu becomes a button and two columns become one */
+  @media (max-width: 900px) {
     .hero, .about { grid-template-columns: 1fr; }
     .hero { padding-top: 40px; }
     .brand span { display: none; }
+    .menu-toggle { display: block; }
+    .menu { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; background: var(--bg); border-bottom: 1px solid var(--line); padding: 8px 20px 16px; }
+    .menu.open { display: flex; }
+    .menu a { padding: 12px 10px; font-size: 1rem; }
   }
-  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .view:not([hidden]) { animation: none; } }
 </style>
 </head>
 <body>
@@ -108,7 +116,8 @@
   <div class="wrap">
     <nav aria-label="Main">
       <a class="brand" href="#home">Kanakanjali <span>· ECE student</span></a>
-      <div class="menu">
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <div class="menu" id="menu">
         <a href="#home">Home</a>
         <a href="#about">About</a>
         <a href="#skills">Skills</a>
@@ -135,11 +144,32 @@
         <a class="btn" href="#contact">Contact me</a>
       </div>
       <div class="actions">
-        <a class="btn" href="https://github.com/kanakanjalichatterjee05-ui" target="_blank" rel="noopener">GitHub</a>
-        <!-- TODO: replace with your real LinkedIn profile address -->
-        <a class="btn" href="https://www.linkedin.com/in/YOUR-LINKEDIN-USERNAME" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" href="https://github.com/kanakanjalichatterjee05-ui" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn" data-needs-linkedin data-linkedin target="_blank" rel="noopener noreferrer">LinkedIn</a>
       </div>
     </div>
+    <div class="track">
+      <svg viewBox="0 0 400 260" role="img" aria-label="A small robot moving along a path">
+        <path id="route" d="M20 200 C 90 200, 90 60, 160 60 S 240 200, 300 200 S 340 90, 380 70" fill="none" stroke="#2a3b52" stroke-width="14" stroke-linecap="round"/>
+        <g>
+          <rect x="-13" y="-9" width="26" height="18" rx="5" fill="var(--copper)"/>
+          <circle cx="8" cy="-3" r="2.6" fill="#14100a"/><circle cx="8" cy="3" r="2.6" fill="#14100a"/>
+          <animateMotion dur="7s" repeatCount="indefinite" rotate="auto"><mpath href="#route"/></animateMotion>
+        </g>
+      </svg>
+      <p>A small robot tracing a path</p>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="view" id="about" aria-labelledby="about-title">
+    <h2 id="about-title">About me</h2>
+    <p class="lead">Learning engineering by building things that work.</p>
+    <div class="about">
+      <div class="card">
+        <p>I am studying Electronics and Communication Engineering at B. P. Poddar Institute of Management and Technology, affiliated with MAKAUT. My course gives me the theory of electronics, signals and communication, and I try to match it with practical work.</p>
+        <p>I enjoy hardware and software together: programming microcontrollers, reading sensors and building small web pages. My main interests are embedded systems, IoT, robotics and Physical AI.</p>
+        <p>I learn through projects. I build something small, find what breaks, fix it, and then make the next one a little harder.</p>
       </div>
       <div class="card">
         <h3>Quick facts</h3>
@@ -156,14 +186,16 @@
   <!-- SKILLS -->
   <section class="view" id="skills" aria-labelledby="skills-title">
     <h2 id="skills-title">Technical skills</h2>
-    <p class="lead">What I currently work with. I am still learning, so I list skills by area instead of by percentage.</p>
+    <p class="lead">Hands-on practice means I have used it in my own work. Basic knowledge means I am still learning it.</p>
     <div class="grid">
       <div class="card"><h3>Programming and web</h3>
-        <div class="tags"><span>Python</span><span>HTML</span><span>CSS</span><span>Basic C</span><span>Basic Java</span><span>Basic SQL</span></div></div>
+        <p class="level">Hands-on practice</p><div class="tags"><span>Python</span><span>HTML</span><span>CSS</span></div>
+        <p class="level">Basic knowledge</p><div class="tags"><span>C</span><span>Java</span><span>SQL</span></div></div>
       <div class="card"><h3>Hardware and embedded</h3>
-        <div class="tags"><span>ESP32</span><span>Arduino</span><span>Sensors</span><span>IoT</span><span>Embedded systems</span><span>Basic electronics</span></div></div>
+        <p class="level">Hands-on practice</p><div class="tags"><span>ESP32</span><span>Arduino</span><span>Sensors</span><span>IoT</span><span>Embedded systems</span></div>
+        <p class="level">Basic knowledge</p><div class="tags"><span>Electronics</span></div></div>
       <div class="card"><h3>Tools</h3>
-        <div class="tags"><span>Git</span><span>GitHub</span><span>MATLAB</span></div></div>
+        <p class="level">Hands-on practice</p><div class="tags"><span>Git</span><span>GitHub</span><span>MATLAB</span></div></div>
     </div>
   </section>
 
@@ -185,46 +217,51 @@
   <!-- PROJECTS -->
   <section class="view" id="projects" aria-labelledby="projects-title">
     <h2 id="projects-title">Projects</h2>
-    <p class="lead">Each card shows the problem, the objective and the current status.</p>
+    <p class="lead">Each card shows what the project is, its objective and its current status.</p>
     <div class="grid">
       <!-- To add a project, copy one <article> and change the text. Status words: Completed / Ongoing / Selected / Prototype -->
-      <article class="card project">
-        <span class="badge">Prototype</span>
+      <article class="card">
+        <span class="badge">Prototype, ongoing</span>
         <h3>ESP32 accident detection and alert system</h3>
+        <p>A hardware and IoT project that uses an ESP32 and sensors to detect a possible accident and raise an alert.</p>
+        <p class="obj"><strong>Objective:</strong> Build a working accident detection and alert system. It is still a prototype.</p>
+        <div class="tags"><span>ESP32</span><span>Sensors</span><span>IoT</span></div>
+      </article>
+      <article class="card">
+        <span class="badge">Selected</span>
+        <h3>IEEE AP/MTT-S Student Design Contest 2026: 2.4 GHz microstrip patch antenna</h3>
+        <p>A student design project for the IEEE AP/MTT-S Student Design Contest 2026, based on a 2.4 GHz microstrip patch antenna.</p>
+        <p class="obj"><strong>Objective:</strong> Design a microstrip patch antenna that works at 2.4 GHz. The project has been selected for the contest.</p>
+        <div class="tags"><span>Antenna design</span><span>Microstrip</span><span>2.4 GHz</span></div>
+      </article>
+      <article class="card">
         <span class="badge">Selected</span>
         <h3>Smart India Hackathon 2026: Smart Farming Assistant</h3>
-        <dl><dt>Problem</dt><dd>Farmers need timely information about their fields.</dd>
-        <dt>Objective</dt><dd>Build an assistant that supports farming decisions.</dd>
-        <dt>My contribution</dt><dd>Details coming soon.</dd></dl>
-        <div class="tags"><span>IoT</span><span>Agriculture</span></div>
+        <p>A Smart India Hackathon 2026 project on a smart farming assistant.</p>
+        <p class="obj"><strong>Objective:</strong> Develop an assistant that supports farming decisions. The project has been selected for the hackathon.</p>
+        <div class="tags"><span>Hackathon</span><span>Agriculture</span></div>
       </article>
-      <article class="card project">
-        <span class="badge">Prototype</span>
+      <article class="card">
+        <span class="badge">Prototype, ongoing</span>
         <h3>Sampling and aliasing demonstrator</h3>
-        <dl><dt>Problem</dt><dd>Aliasing is hard to understand from equations alone.</dd>
-        <dt>Objective</dt><dd>Show how the sampling rate changes a reconstructed signal.</dd>
-        <dt>My contribution</dt><dd>Details coming soon.</dd></dl>
-        <div class="tags"><span>Signals</span></div>
+        <p>A MATLAB-based signal processing project that shows how the sampling rate affects a signal.</p>
+        <p class="obj"><strong>Objective:</strong> Show how aliasing appears when a signal is sampled too slowly.</p>
+        <div class="tags"><span>MATLAB</span><span>Signal processing</span></div>
       </article>
-      <article class="card project">
-        <span class="badge">Prototype</span>
+      <article class="card">
+        <span class="badge">Prototype, ongoing</span>
         <h3>Digital communication modulation and BER comparison</h3>
-        <dl><dt>Problem</dt><dd>Different modulation schemes behave differently in noise.</dd>
-        <dt>Objective</dt><dd>Compare schemes using their bit error rate (BER).</dd>
-        <dt>My contribution</dt><dd>Details coming soon.</dd></dl>
-        <div class="tags"><span>Communication</span><span>BER</span></div>
+        <p>A Python-based comparison of digital modulation techniques.</p>
+        <p class="obj"><strong>Objective:</strong> Compare modulation schemes using their bit error rate (BER).</p>
+        <div class="tags"><span>Python</span><span>Digital communication</span><span>BER</span></div>
       </article>
-      <article class="card project">
-        <span class="badge">Prototype</span>
+      <article class="card">
+        <span class="badge">Prototype, ongoing</span>
         <h3>Nanoelectronics CMOS scaling demonstrator</h3>
-        <dl><dt>Problem</dt><dd>It is difficult to picture what happens when transistors get smaller.</dd>
-        <dt>Objective</dt><dd>Demonstrate the effects of CMOS scaling.</dd>
-        <dt>My contribution</dt><dd>Details coming soon.</dd></dl>
-    <h3 class="sub" style="margin-top:32px">Hardware practice projects</h3>
-    <div class="grid">
-      <article class="card"><h3>Line follower robot</h3><p>Infrared sensors and a small chassis that follows a black line.</p><div class="tags"><span>Arduino</span><span>IR sensors</span></div></article>
-      <article class="card"><h3>Obstacle avoider</h3><p>An ultrasonic sensor detects obstacles so the robot can steer around them.</p><div class="tags"><span>Arduino</span><span>Ultrasonic</span></div></article>
-      <article class="card"><h3>LED automation</h3><p>Arduino-based lighting that switches using sensor triggers.</p><div class="tags"><span>Arduino</span><span>Sensors</span></div></article>
+        <p>A Python-based educational project exploring Planar, FinFET and GAA transistor scaling.</p>
+        <p class="obj"><strong>Objective:</strong> Help explain how transistor structures change as devices become smaller.</p>
+        <div class="tags"><span>Python</span><span>CMOS</span><span>Nanoelectronics</span></div>
+      </article>
     </div>
   </section>
 
@@ -257,30 +294,30 @@
     <p class="lead">Certificates from LinkedIn. Each link opens the document.</p>
     <!-- To rename one, change the text before the link, e.g. "Python for beginners" -->
     <ul class="certs">
-      <li>Certificate 1 <a href="https://lnkd.in/p/dQTETXYy" target="_blank" rel="noopener">View</a></li>
-      <li>Certificate 2 <a href="https://lnkd.in/p/dX78s2u3" target="_blank" rel="noopener">View</a></li>
-      <li>Certificate 3 <span><a href="https://lnkd.in/p/dbJb36ri" target="_blank" rel="noopener">Part 1</a><a href="https://lnkd.in/p/d67fw2ZK" target="_blank" rel="noopener">Part 2</a></span></li>
-      <li>Certificate 4 <a href="https://lnkd.in/p/dDRnZENW" target="_blank" rel="noopener">View</a></li>
-      <li>Certificate 5 <a href="https://lnkd.in/p/dHDzMri2" target="_blank" rel="noopener">View</a></li>
-      <li>Certificate 6 <a href="https://lnkd.in/p/d4KWJRMx" target="_blank" rel="noopener">View</a></li>
-      <li>Certificate 7 <a href="https://lnkd.in/p/dzTUuvb5" target="_blank" rel="noopener">View</a></li>
-      <li>Certificate 8 <a href="https://lnkd.in/p/dnukeugZ" target="_blank" rel="noopener">View</a></li>
-      <li>Certificate 9 <a href="https://lnkd.in/p/dpETCzQj" target="_blank" rel="noopener">View</a></li>
-      <li>Certificate 10 <a href="https://lnkd.in/p/dR_VdnK2" target="_blank" rel="noopener">View</a></li>
-      <li>Certificate 11 <a href="https://lnkd.in/p/dym-vRqx" target="_blank" rel="noopener">View</a></li>
-      <li>Certificate 12 <a href="https://lnkd.in/p/ds72sitQ" target="_blank" rel="noopener">View</a></li>
-      <li>Certificate 13 <a href="https://lnkd.in/p/dDfqMPCz" target="_blank" rel="noopener">View</a></li>
-      <li>Certificate 14 <a href="https://lnkd.in/p/dFknRmCe" target="_blank" rel="noopener">View</a></li>
-      <li>Certificate 15 <span><a href="https://lnkd.in/p/dkR5-TGi" target="_blank" rel="noopener">Part 1</a><a href="https://lnkd.in/p/dKGpCsH4" target="_blank" rel="noopener">Part 2</a></span></li>
-      <li>Certificate 16 <a href="https://lnkd.in/p/deSS725C" target="_blank" rel="noopener">View</a></li>
-      <li>Certificate 17 <a href="https://lnkd.in/p/dSd-nigh" target="_blank" rel="noopener">View</a></li>
-      <li>Certificate 18 <span><a href="https://lnkd.in/p/dYZA9eTb" target="_blank" rel="noopener">Part 1</a><a href="https://lnkd.in/p/dswqucYU" target="_blank" rel="noopener">Part 2</a></span></li>
-      <li>Certificate 19 <a href="https://lnkd.in/p/dVyTWzHX" target="_blank" rel="noopener">View</a></li>
-      <li>Certificate 20 <a href="https://lnkd.in/p/djsAtunp" target="_blank" rel="noopener">View</a></li>
-      <li>Certificate 21 <a href="https://lnkd.in/p/d9TUTchk" target="_blank" rel="noopener">View</a></li>
+      <li>Certificate 1 <a href="https://lnkd.in/p/dQTETXYy" target="_blank" rel="noopener noreferrer">View</a></li>
+      <li>Certificate 2 <a href="https://lnkd.in/p/dX78s2u3" target="_blank" rel="noopener noreferrer">View</a></li>
+      <li>Certificate 3 <span><a href="https://lnkd.in/p/dbJb36ri" target="_blank" rel="noopener noreferrer">Part 1</a><a href="https://lnkd.in/p/d67fw2ZK" target="_blank" rel="noopener noreferrer">Part 2</a></span></li>
+      <li>Certificate 4 <a href="https://lnkd.in/p/dDRnZENW" target="_blank" rel="noopener noreferrer">View</a></li>
+      <li>Certificate 5 <a href="https://lnkd.in/p/dHDzMri2" target="_blank" rel="noopener noreferrer">View</a></li>
+      <li>Certificate 6 <a href="https://lnkd.in/p/d4KWJRMx" target="_blank" rel="noopener noreferrer">View</a></li>
+      <li>Certificate 7 <a href="https://lnkd.in/p/dzTUuvb5" target="_blank" rel="noopener noreferrer">View</a></li>
+      <li>Certificate 8 <a href="https://lnkd.in/p/dnukeugZ" target="_blank" rel="noopener noreferrer">View</a></li>
+      <li>Certificate 9 <a href="https://lnkd.in/p/dpETCzQj" target="_blank" rel="noopener noreferrer">View</a></li>
+        <li>Certificate 10 <a href="https://lnkd.in/p/dR_VdnK2" target="_blank" rel="noopener noreferrer">View</a></li>
+      <li>Certificate 11 <a href="https://lnkd.in/p/dym-vRqx" target="_blank" rel="noopener noreferrer">View</a></li>
+      <li>Certificate 12 <a href="https://lnkd.in/p/ds72sitQ" target="_blank" rel="noopener noreferrer">View</a></li>
+      <li>Certificate 13 <a href="https://lnkd.in/p/dDfqMPCz" target="_blank" rel="noopener noreferrer">View</a></li>
+      <li>Certificate 14 <a href="https://lnkd.in/p/dFknRmCe" target="_blank" rel="noopener noreferrer">View</a></li>
+      <li>Certificate 15 <span><a href="https://lnkd.in/p/dkR5-TGi" target="_blank" rel="noopener noreferrer">Part 1</a><a href="https://lnkd.in/p/dKGpCsH4" target="_blank" rel="noopener noreferrer">Part 2</a></span></li>
+      <li>Certificate 16 <a href="https://lnkd.in/p/deSS725C" target="_blank" rel="noopener noreferrer">View</a></li>
+      <li>Certificate 17 <a href="https://lnkd.in/p/dSd-nigh" target="_blank" rel="noopener noreferrer">View</a></li>
+      <li>Certificate 18 <span><a href="https://lnkd.in/p/dYZA9eTb" target="_blank" rel="noopener noreferrer">Part 1</a><a href="https://lnkd.in/p/dswqucYU" target="_blank" rel="noopener noreferrer">Part 2</a></span></li>
+      <li>Certificate 19 <a href="https://lnkd.in/p/dVyTWzHX" target="_blank" rel="noopener noreferrer">View</a></li>
+      <li>Certificate 20 <a href="https://lnkd.in/p/djsAtunp" target="_blank" rel="noopener noreferrer">View</a></li>
+      <li>Certificate 21 <a href="https://lnkd.in/p/d9TUTchk" target="_blank" rel="noopener noreferrer">View</a></li>
     </ul>
     <h3 class="sub" style="margin-top:28px">CV</h3>
-    <p class="lead">My CV is a work in progress and I am still improving it. <a href="https://lnkd.in/p/djWXwb4t" target="_blank" rel="noopener">View CV</a></p>
+    <p class="lead">My CV is a work in progress and I am still improving it. <a href="https://lnkd.in/p/djWXwb4t" target="_blank" rel="noopener noreferrer">View CV</a></p>
   </section>
 
   <!-- CONTACT -->
@@ -289,12 +326,41 @@
     <p class="lead">I am happy to talk about projects, learning and opportunities.</p>
     <div class="grid">
       <div class="card"><h3>Email</h3><p><a href="mailto:kanakanjalichatterjee.ece324065@bppimt.ac.in">kanakanjalichatterjee.ece324065@bppimt.ac.in</a></p></div>
-      <div class="card"><h3>GitHub</h3><p><a href="https://github.com/kanakanjalichatterjee05-ui" target="_blank" rel="noopener">kanakanjalichatterjee05-ui</a></p></div>
-      <div class="card"><h3>LinkedIn</h3><!-- TODO: same LinkedIn address as on the Home page -->
+      <div class="card"><h3>GitHub</h3><p><a href="https://github.com/kanakanjalichatterjee05-ui" target="_blank" rel="noopener noreferrer">kanakanjalichatterjee05-ui</a></p></div>
+      <div class="card" data-needs-linkedin><h3>LinkedIn</h3>
+        <p><a data-linkedin target="_blank" rel="noopener noreferrer">Kanakanjali Chatterjee</a></p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer><div class="wrap">© 2026 Kanakanjali Chatterjee · ECE student, BPPIMT</div></footer>
+
+<script>
+  // 0. Paste your LinkedIn profile address between the quotes. While it is empty, LinkedIn buttons stay hidden.
+  var LINKEDIN_URL = "";
+  document.querySelectorAll("[data-needs-linkedin]").forEach(function (el) { el.hidden = !LINKEDIN_URL; });
+  document.querySelectorAll("a[data-linkedin]").forEach(function (a) { if (LINKEDIN_URL) a.href = LINKEDIN_URL; });
+
+  // Phone menu button: open and close the menu.
+  var toggle = document.querySelector(".menu-toggle");
+  var menu = document.getElementById("menu");
+  function setMenu(open) { menu.classList.toggle("open", open); toggle.setAttribute("aria-expanded", open); }
+  toggle.addEventListener("click", function () { setMenu(!menu.classList.contains("open")); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+
+  // A. Show only the section named in the address (#about, #skills, ...).
+  var views = Array.prototype.slice.call(document.querySelectorAll(".view"));
+  var links = document.querySelectorAll(".menu a");
+  function show() {
+    var id = location.hash.slice(1);
+    if (!views.some(function (v) { return v.id === id; })) id = "home";
+    views.forEach(function (v) { v.hidden = v.id !== id; });
     links.forEach(function (a) {
       if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
+    setMenu(false);
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", show);
@@ -317,4 +383,3 @@
 </script>
 </body>
 </html>
-        
